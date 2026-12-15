@@ -31,7 +31,64 @@ composer update
 vendor/bin/phpunit
 ```
 
-The suite runs on every push for PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4 and 8.5.
+The suite runs on every push for PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 and 8.6.
+
+## PHP 8.6 compatibility
+
+The component runs on PHP 8.6. What was checked:
+
+- The test suite (539 tests) on PHP 8.6 and 8.5 with `error_reporting=-1`
+  and PHPUnit's `convertDeprecationsToExceptions`, so that any deprecation
+  raised by the component fails the run.
+- `php -l` of every file in `src/` and `tests/` on PHP 7.4 (the oldest
+  version the suite runs on), 8.0 and 8.6.
+- The workflow in `.github/workflows` runs the suite on PHP 7.4 to 8.6.
+
+The repository configures no static analysis (PHPStan, PHPCompatibility).
+
+What changed for 8.6:
+
+- The identity map stored relation sets with
+  `SplObjectStorage::attach()`, which PHP 8.5 deprecates. It now uses
+  `SplObjectStorage::offsetSet()`, which exists on every supported PHP
+  version and does the same. With deprecations treated as errors this was
+  the cause of 55 failing tests of the identity session decorator on 8.5
+  and 8.6.
+
+No other deprecated construct (non-canonical casts, the backtick operator,
+`__sleep()`/`__wakeup()`, implicitly nullable parameters, dynamic
+properties) is used in `src/`.
+
+PHP 8.5 and 8.6 changes relevant to this component:
+
+- `SplObjectStorage::attach()`, `detach()` and `contains()` are
+  deprecated since 8.5; the component now uses only the `ArrayAccess`
+  methods (`offsetSet()`, `offsetUnset()`, `offsetExists()`).
+- The component builds on PDO through `se7enxweb/expcomponents-database`;
+  its PDO notes apply here too.
+
+Where problems could still come up:
+
+- The suite runs on SQLite only. Tests for PostgreSQL, Oracle and
+  other databases (sequence and native identifier generators, database
+  type conversions) are skipped; driver differences are not covered.
+- Persistent objects of your own that set undeclared properties get the
+  dynamic property deprecation from your classes, not from the component.
+- Code paths without tests and the dependencies
+  `se7enxweb/expcomponents-base` and `se7enxweb/expcomponents-database`.
+
+To find them in your own installation, run with all errors shown, including
+deprecations (`error_reporting=E_ALL`, `display_errors=1` or a log you
+read), and run the component's tests on your PHP version:
+
+```bash
+composer update
+php -d error_reporting=-1 -d display_errors=1 vendor/bin/phpunit
+```
+
+Report problems as an issue on
+[se7enxweb/expcomponents-persistent-object](https://github.com/se7enxweb/expcomponents-persistent-object/issues), with the
+PHP version, the message and the code that triggers it.
 
 ## License
 
