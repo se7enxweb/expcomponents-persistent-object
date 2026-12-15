@@ -321,14 +321,21 @@ class ezcPersistentSaveHandler extends ezcPersistentSessionHandler
 
         // Atomic operation
         $this->database->beginTransaction();
-        
-        // Let presave id generator do its work.
-        $idGenerator->preSave( $def, $this->database, $q );
 
-        // Execute the insert query
+        // An exception from the ID generator or the insert query rolls the
+        // transaction back. Before, one from preSave() or postSave() left it
+        // open, so every later query on the connection ran inside it (and on
+        // PostgreSQL failed once a statement in it had failed).
         try
         {
+            // Let presave id generator do its work.
+            $idGenerator->preSave( $def, $this->database, $q );
+
+            // Execute the insert query
             $this->session->performQuery( $q );
+
+            // Fetch the newly created ID, and set it to the objects ID property.
+            $id = $idGenerator->postSave( $def, $this->database );
         }
         catch ( Exception $e )
         {
@@ -336,8 +343,6 @@ class ezcPersistentSaveHandler extends ezcPersistentSessionHandler
             throw $e;
         }
 
-        // Fetch the newly created ID, and set it to the objects ID property.
-        $id = $idGenerator->postSave( $def, $this->database );
         if ( $id === null )
         {
             // Something must have went wrong, no ID generated.
