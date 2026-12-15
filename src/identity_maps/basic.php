@@ -268,7 +268,7 @@ class ezcPersistentBasicIdentityMap implements ezcPersistentIdentityMap
             $relStore[$relId] = $relObj;
 
             // Store reference
-            $this->identities[$relatedClass][$relId]->references->attach( $relStore );
+            $this->identities[$relatedClass][$relId]->references->offsetSet( $relStore );
         }
         
         $srcIdentity->relatedObjects[$relationStoreName] = $relStore;
@@ -374,7 +374,7 @@ class ezcPersistentBasicIdentityMap implements ezcPersistentIdentityMap
             $relStore[$relId] = $relObj;
 
             // Store reference
-            $this->identities[$relClass][$relId]->references->attach( $relStore );
+            $this->identities[$relClass][$relId]->references->offsetSet( $relStore );
         }
         
         $srcIdentity->namedRelatedObjectSets[$setName] = $relStore;
