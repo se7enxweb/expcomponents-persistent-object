@@ -904,7 +904,10 @@ class ezcPersistentSession implements ezcPersistentSessionFoundation
     {
         $q = $this->database->createSelectQuery();
         $q->select( $q->expr->count( '*' ) );
-        $q->from( $relationDef->relationTable );
+        // Quoted like everywhere else the relation table is used: unquoted,
+        // PostgreSQL folds a mixed-case name such as PO_persons_addresses to
+        // lower case and does not find the table.
+        $q->from( $this->database->quoteIdentifier( $relationDef->relationTable ) );
 
         foreach ( $relationDef->columnMap as $colMap )
         {
