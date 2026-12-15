@@ -68,12 +68,13 @@ class ezcPersistentDatabaseTypeTest extends ezcTestCase
 
     /**
      * The value an integer column has in a loaded object. PersistentObject
-     * passes column values on as the driver returns them, and PDO SQLite
-     * returns integer columns as strings before PHP 8.1.
+     * passes column values on as the driver returns them, and PDO SQLite and
+     * PDO MySQL return integer columns as strings before PHP 8.1.
      */
     protected function databaseInt( $int )
     {
-        if ( $this->session->database->getName() === 'sqlite' && PHP_VERSION_ID < 80100 )
+        $name = $this->session->database->getName();
+        if ( ( $name === 'sqlite' || $name === 'mysql' ) && PHP_VERSION_ID < 80100 )
         {
             return (string) $int;
         }

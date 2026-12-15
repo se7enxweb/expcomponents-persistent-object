@@ -59,7 +59,7 @@ class ezcPersistentSessionCasesensitiveTest extends ezcTestCase
     public function testFind()
     {
         $q = $this->session->createFindQuery( 'PersistentTestObjectCasesensitive' );
-        $q->where( $q->expr->eq( $this->session->database->quoteIdentifier( 'id' ), 1 ) );
+        $q->where( $q->expr->eq( $this->session->database->quoteIdentifier( 'ID' ), 1 ) );
         $objects = $this->session->find( $q, 'PersistentTestObjectCasesensitive' );
         $this->assertEquals( 1, count( $objects ) );
     }
