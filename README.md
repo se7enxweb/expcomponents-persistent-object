@@ -42,7 +42,14 @@ The component runs on PHP 8.6. What was checked:
   raised by the component fails the run.
 - `php -l` of every file in `src/` and `tests/` on PHP 7.4 (the oldest
   version the suite runs on), 8.0 and 8.6.
-- The workflow in `.github/workflows` runs the suite on PHP 7.4 to 8.6.
+- The workflow in `.github/workflows` runs the suite on PHP 7.4 to 8.6
+  (on SQLite). It also runs the suite against MySQL 8.4, MariaDB LTS and
+  PostgreSQL 18, started as service containers, on PHP 8.0 and 8.6.
+
+To run the suite against another database, set `ZETA_TESTSUITE_DSN` to its
+DSN (for example `mysql://user:password@127.0.0.1/test` or
+`pgsql://user:password@127.0.0.1/test`). Without it the suite uses an
+in-memory SQLite database.
 
 The repository configures no static analysis (PHPStan, PHPCompatibility).
 
@@ -69,9 +76,12 @@ PHP 8.5 and 8.6 changes relevant to this component:
 
 Where problems could still come up:
 
-- The suite runs on SQLite only. Tests for PostgreSQL, Oracle and
-  other databases (sequence and native identifier generators, database
-  type conversions) are skipped; driver differences are not covered.
+- Oracle is not covered. The tests create their tables with the
+  Database Schema writer (`zetacomponents/database-schema`, not part of the
+  fork), whose Oracle writer reads a result column as `count` while Oracle
+  returns `COUNT`; nearly every database test fails in its setup on Oracle
+  before Persistent Object code runs. MSSQL is not covered either.
+- Database server versions other than the ones the workflow runs.
 - Persistent objects of your own that set undeclared properties get the
   dynamic property deprecation from your classes, not from the component.
 - Code paths without tests and the dependencies

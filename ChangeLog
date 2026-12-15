@@ -1,3 +1,20 @@
+1.8.5 - Tuesday 15 December 2026
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Fixed: save() rolls the transaction back when the ID generator's preSave()
+  or postSave() throws (for example the manual generator without an ID).
+  Before, the transaction stayed open and every later query on the
+  connection ran inside it; on PostgreSQL they all failed.
+- Fixed: isRelated() quotes the relation table of a many-to-many relation,
+  so PostgreSQL finds a mixed-case table name.
+- Updated: The test bootstrap reads the DSN from ZETA_TESTSUITE_DSN (default:
+  in-memory SQLite). Tests that relied on case-insensitive names or on
+  integers fetched as strings work on MySQL, MariaDB and PostgreSQL.
+- Added: The workflow runs the suite against MySQL 8.4, MariaDB LTS and
+  PostgreSQL 18 on PHP 8.0 and 8.6. On MySQL and MariaDB this needs
+  se7enxweb/expcomponents-database 1.5.8 or later (commit after DDL).
+
+
 1.8.4 - Tuesday 15 December 2026
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
